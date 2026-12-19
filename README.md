@@ -57,7 +57,7 @@ You can stop and ask a question by voice at any point, and the answer is grounde
 
 1. Get the code:
    ```
-   git clone https://git.bastionary.com/james/study-narrator.git
+   git clone https://git.summitflux.com/summitflux-engineering/study-narrator.git
    ```
    You can use either this repository or the GitHub mirror:
    ```
