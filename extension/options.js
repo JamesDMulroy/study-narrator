@@ -10,15 +10,19 @@ const FIELDS = {
 const MAP = { style: 'narrationStyle', side: 'widgetSide' };
 const key = (id) => MAP[id] || id;
 
+let voiceEdited = false;
+$('#voice').addEventListener('change', () => { voiceEdited = true; });
+
 function fillVoices() {
   if (!settings) return;
   const voices = speechSynthesis.getVoices();
   const auto = SN.pickVoice(voices, '');
   const sel = $('#voice');
+  const preferred = voiceEdited ? sel.value : (settings.voiceName || '');
   sel.innerHTML = `<option value="">Automatic${auto ? ' (' + SN.escapeHtml(auto.name) + ')' : ''}</option>` +
     voices.slice().sort((a, b) => (/Natural/i.test(b.name) - /Natural/i.test(a.name)) || a.name.localeCompare(b.name))
       .map(v => `<option value="${SN.escapeHtml(v.name)}">${SN.escapeHtml(v.name)} (${SN.escapeHtml(v.lang)})</option>`).join('');
-  sel.value = settings.voiceName || '';
+  sel.value = voices.some(({ name }) => name === preferred) ? preferred : '';
 }
 speechSynthesis.addEventListener('voiceschanged', fillVoices);
 
@@ -71,6 +75,7 @@ async function save() {
   }
   await SN.saveSettings(s);
   await SN.saveSecrets(secrets);
+  voiceEdited = false;
   $('#saved').textContent = $('#saved').textContent || 'Saved.'; setTimeout(() => { $('#saved').textContent = ''; }, 2500);
   return s;
 }
